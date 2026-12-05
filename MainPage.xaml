@@ -1,0 +1,110 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Practica7_Contactos_AnderssonBeltre.ViewModels"
+             x:Class="Practica7_Contactos_AnderssonBeltre.MainPage"
+             Title="Mis Contactos"
+             BackgroundColor="White">
+
+    <ContentPage.BindingContext>
+        <vm:ContactosViewModel/>
+    </ContentPage.BindingContext>
+
+    <StackLayout Padding="20" Spacing="15">
+        <!-- Título -->
+        <Label Text="Agenda de Contactos"
+               FontSize="28"
+               FontAttributes="Bold"
+               TextColor="#0056B3"
+               HorizontalOptions="Center"/>
+
+        <!-- Buscador -->
+        <Frame BackgroundColor="#F2F2F2" BorderColor="#CCCCCC" Padding="10" CornerRadius="8">
+            <Entry Placeholder="🔍 Buscar por nombre, teléfono o email..."
+                   Text="{Binding TextoBusqueda, Mode=TwoWay}"
+                   TextColor="Black"
+                   PlaceholderColor="Gray"
+                   FontSize="16"/>
+        </Frame>
+
+        <!-- Contador de resultados -->
+        <Label Text="{Binding Contactos.Count, StringFormat='{0} contactos encontrados'}"
+               FontSize="14"
+               TextColor="Gray"
+               HorizontalOptions="Center"/>
+
+        <!-- BONUS: Botón Agregar Contacto -->
+        <Button Text="+ Agregar Contacto"
+                Command="{Binding AgregarContactoCommand}"
+                BackgroundColor="#D32F2F"
+                TextColor="White"
+                FontAttributes="Bold"
+                CornerRadius="8"
+                HeightRequest="45"/>
+
+        <!-- CollectionView -->
+        <CollectionView ItemsSource="{Binding Contactos}"
+                        SelectionMode="Single"
+                        SelectedItem="{Binding ContactoSeleccionado, Mode=TwoWay}"
+                        VerticalOptions="FillAndExpand">
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Frame Padding="15"
+                           Margin="0,5"
+                           BackgroundColor="White"
+                           BorderColor="#CCCCCC"
+                           CornerRadius="10">
+                        <Frame.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ContactosViewModel}}, Path=SeleccionarContactoCommand}"
+                                                  CommandParameter="{Binding .}"/>
+                        </Frame.GestureRecognizers>
+
+                        <Grid ColumnDefinitions="60,*" ColumnSpacing="15" InputTransparent="True">
+                            <!-- Avatar circular -->
+                            <Frame Grid.Column="0"
+                                   WidthRequest="50"
+                                   HeightRequest="50"
+                                   CornerRadius="25"
+                                   Padding="0"
+                                   BackgroundColor="#0056B3"
+                                   BorderColor="Transparent"
+                                   HasShadow="False">
+                                <Label Text="{Binding Avatar}"
+                                       FontSize="26"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center"/>
+                            </Frame>
+
+                            <!-- Información -->
+                            <StackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
+                                <Label Text="{Binding Nombre}"
+                                       FontSize="18"
+                                       FontAttributes="Bold"
+                                       TextColor="Black"/>
+                                <Label Text="{Binding Telefono}"
+                                       FontSize="14"
+                                       TextColor="#555555"/>
+                                <Label Text="{Binding Email}"
+                                       FontSize="14"
+                                       TextColor="#0056B3"/>
+                            </StackLayout>
+                        </Grid>
+                    </Frame>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+
+            <!-- Mensaje cuando no hay resultados -->
+            <CollectionView.EmptyView>
+                <StackLayout Padding="30" Spacing="10">
+                    <Label Text="🔍"
+                           FontSize="48"
+                           HorizontalOptions="Center"/>
+                    <Label Text="No se encontraron contactos"
+                           FontSize="16"
+                           HorizontalOptions="Center"
+                           TextColor="Gray"/>
+                </StackLayout>
+            </CollectionView.EmptyView>
+        </CollectionView>
+    </StackLayout>
+</ContentPage>
